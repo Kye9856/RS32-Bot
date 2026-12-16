@@ -1,0 +1,16 @@
+{
+  "name": "rs32-bot",
+  "version": "2.0.0",
+  "private": true,
+  "description": "RS32 bot for the main RS32 server and the RS32 Red Sabers | Recruiting server.",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env bot.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.16.0"
+  },
+  "engines": {
+    "node": ">=22.9"
+  }
+}
