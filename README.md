@@ -21,7 +21,7 @@ Everything that isn't public info checks the person's **Aegis Portal account**, 
 | `/promote` (and roster changes from `/accept`) | STRATCOM |
 | Server tools: `/help` `/ping` `/serverinfo` `/userinfo` `/avatar` `/roll` `/coinflip` `/rank` `/leaderboard` `/tag show` `/suggest`, opening a ticket | nothing (public) |
 | `/poll` `/remind` | Member |
-| `/warn` `/warnings` `/timeout` `/untimeout` `/purge` `/slowmode` `/lock` `/unlock` `/nick`, `/announce` `/giveaway` `/rolemenu` `/ticketpanel` `/tag add` `/tag remove` | COCOM |
+| `/warn` `/warnings` `/timeout` `/untimeout` `/purge` `/slowmode` `/lock` `/unlock` `/nick`, `/announce` `/embed` `/giveaway` `/rolemenu` `/ticketpanel` `/tag add` `/tag remove` | COCOM |
 | `/kick` `/ban` `/unban` `/clearwarnings` | FORSCOM |
 | `/setup`, `/xp` | STRATCOM |
 
@@ -59,6 +59,7 @@ The bot talks to the portal through `https://www.aegis-portal.space/api/bot` wit
 - **Levels:** people earn XP for chatting (once a minute, so spam doesn't count). `/rank`, `/leaderboard`, level-up messages, and roles at set levels (`/setup levelrole`).
 - **Tickets:** `/ticketpanel` posts an **Open a ticket** button. Each ticket is a private thread with the person and staff (Recruiter by default, change with `/setup tickets`), with a **Close** button.
 - **Role menus:** `/rolemenu` posts buttons people click to get or drop a role (up to 5 per menu).
+- **Embeds from JSON:** `/embed file channel edit` posts a message from a .json file (made on discohook.org or exported from BotGhost; single embeds and lists of embeds work too). Give `edit` a message ID to replace an earlier bot post. Pings of @everyone and roles only work if you have Mention Everyone. See **embed-example.json**.
 - **Community:** `/announce` (embed, optional ping and image), `/poll` (Discord's own polls), `/suggest` (posts to **#suggestions** with votes and a discussion thread), `/giveaway start | end | reroll`, `/remind`, `/tag` saved replies.
 - **Info and fun:** `/help` `/serverinfo` `/userinfo` `/avatar` `/ping` `/roll` `/coinflip`.
 - **Settings:** `/setup show` shows everything. Starting values are in the `features` part of **config.js**.

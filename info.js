@@ -35,7 +35,12 @@ function command() {
     .addFields(
       { name: 'Squadron Commanding Officer', value: 'J. “Deathwish” Crow' },
       { name: 'Squadron Executive Officer', value: 'K. “Kye” Swanson' },
-      { name: 'Senior Enlisted Advisor', value: 'Anti' },
+      { name: 'Senior Enlisted Advisor', value: 'DeathHawk' },
+      { name: 'Red Sabers Flight 1 Lead', value: 'Maj Reign', inline: true },
+      { name: 'Red Sabers Flight 2 Lead', value: 'Capt Raider', inline: true },
+      { name: '​', value: '​', inline: true },
+      { name: 'Sky Reapers Flight 1 Lead', value: 'Capt Kpunch', inline: true },
+      { name: 'Sky Reapers Flight 1 Acting Lead', value: '2ndLt UN4TUN8 S0N', inline: true },
     );
 }
 

@@ -40,7 +40,7 @@ const fill = (text, member) =>
     .replaceAll('{username}', member.user.username)
     .replaceAll('{server}', member.guild.name)
     .replaceAll('{count}', String(member.guild.memberCount));
-const cut = (s, n = 1024) => (s && s.length > n ? `${s.slice(0, n - 1)}…` : s || '​');
+const cut = (s, n = 1024) => (s && s.length > n ? `${s.slice(0, n - 1)}â€¦` : s || 'â€‹');
 
 // Per-server settings: the defaults from config.js, changed by /setup.
 function settings(guildId) {
@@ -96,7 +96,7 @@ function menuRoleProblem(role, me, by) {
   return null;
 }
 
-// Levels: the same curve most level bots use. XP to go from level n to n+1 = 5n² + 50n + 100.
+// Levels: the same curve most level bots use. XP to go from level n to n+1 = 5nÂ² + 50n + 100.
 const need = (n) => 5 * n * n + 50 * n + 100;
 function levelOf(xp) {
   let level = 0;
@@ -104,7 +104,7 @@ function levelOf(xp) {
   while (left >= need(level)) left -= need(level++);
   return { level, into: left, next: need(level) };
 }
-const bar = (a, b, len = 14) => '▰'.repeat(Math.round((a / b) * len)) + '▱'.repeat(len - Math.round((a / b) * len));
+const bar = (a, b, len = 14) => 'â–°'.repeat(Math.round((a / b) * len)) + 'â–±'.repeat(len - Math.round((a / b) * len));
 
 // ---------- commands ----------
 
@@ -163,6 +163,10 @@ const commands = [
     .addStringOption((o) => o.setName('title').setDescription('Title').setMaxLength(256))
     .addRoleOption((o) => o.setName('ping').setDescription('Role to ping'))
     .addStringOption((o) => o.setName('image').setDescription('Image link (https)')),
+  new SlashCommandBuilder().setName('embed').setDescription('Post an embed from a JSON file (Discohook / BotGhost format)').setDefaultMemberPermissions(P.ManageMessages)
+    .addAttachmentOption((o) => o.setName('file').setDescription('The .json file').setRequired(true))
+    .addChannelOption((o) => o.setName('channel').setDescription('Where (default: here)').addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement))
+    .addStringOption((o) => o.setName('edit').setDescription('Message ID of an earlier bot post to replace instead')),
   new SlashCommandBuilder().setName('poll').setDescription('Start a poll')
     .addStringOption((o) => o.setName('question').setDescription('The question').setRequired(true).setMaxLength(300))
     .addStringOption((o) => o.setName('options').setDescription('Answers split by ; e.g. "Saturday; Sunday; Both"').setRequired(true))
@@ -269,7 +273,7 @@ function setup(context) {
     const added = after.roles.cache.filter((r) => !before.roles.cache.has(r.id));
     const removed = before.roles.cache.filter((r) => !after.roles.cache.has(r.id));
     const lines = [];
-    if (before.nickname !== after.nickname) lines.push(`Nickname: ${before.nickname ?? 'none'} → ${after.nickname ?? 'none'}`);
+    if (before.nickname !== after.nickname) lines.push(`Nickname: ${before.nickname ?? 'none'} â†’ ${after.nickname ?? 'none'}`);
     if (added.size) lines.push(`Roles added: ${added.map((r) => r.name).join(', ')}`);
     if (removed.size) lines.push(`Roles removed: ${removed.map((r) => r.name).join(', ')}`);
     if (lines.length) log(after.guild, new EmbedBuilder().setColor(0x5865f2).setAuthor({ name: 'Member updated', iconURL: after.user.displayAvatarURL() })
@@ -289,13 +293,13 @@ function setup(context) {
   client.on(Events.MessageUpdate, (before, after) => {
     if (!after.guild || before.partial || after.author?.bot || before.content === after.content) return;
     log(after.guild, new EmbedBuilder().setColor(0xf0b232).setAuthor({ name: 'Message edited', iconURL: after.author.displayAvatarURL() })
-      .setDescription(`From <@${after.author.id}> in <#${after.channelId}> · [jump](${after.url})`)
+      .setDescription(`From <@${after.author.id}> in <#${after.channelId}> Â· [jump](${after.url})`)
       .addFields({ name: 'Before', value: cut(before.content) }, { name: 'After', value: cut(after.content) }).setTimestamp());
   });
 
   client.on(Events.VoiceStateUpdate, (before, after) => {
     if (before.channelId === after.channelId || !after.member) return;
-    const what = !before.channelId ? `joined 🔊 ${after.channel.name}` : !after.channelId ? `left 🔊 ${before.channel.name}` : `moved 🔊 ${before.channel.name} → ${after.channel.name}`;
+    const what = !before.channelId ? `joined ðŸ”Š ${after.channel.name}` : !after.channelId ? `left ðŸ”Š ${before.channel.name}` : `moved ðŸ”Š ${before.channel.name} â†’ ${after.channel.name}`;
     log(after.guild, new EmbedBuilder().setColor(GREY).setDescription(`<@${after.member.id}> ${what}`).setTimestamp());
   });
 
@@ -361,7 +365,7 @@ async function giveXp(m) {
   if (after <= before) return;
   await applyLevelRoles(m.member, after);
   const where = channel(m.guild, s.levels.channel) ?? m.channel;
-  where.send({ content: `🎖️ <@${m.author.id}> reached **level ${after}**!`, allowedMentions: { users: [m.author.id] } }).catch(() => {});
+  where.send({ content: `ðŸŽ–ï¸ <@${m.author.id}> reached **level ${after}**!`, allowedMentions: { users: [m.author.id] } }).catch(() => {});
 }
 
 async function applyLevelRoles(member, level) {
@@ -392,7 +396,7 @@ async function tick() {
   if (!due.length) return;
   for (const r of due) {
     reminders.splice(reminders.indexOf(r), 1);
-    const text = `⏰ <@${r.user}>, reminder: ${r.text}`;
+    const text = `â° <@${r.user}>, reminder: ${r.text}`;
     const ch = await ctx.client.channels.fetch(r.channel).catch(() => null);
     const sent = ch ? await ch.send({ content: text, allowedMentions: { users: [r.user] } }).catch(() => null) : null;
     if (!sent) await ctx.client.users.fetch(r.user).then((u) => u.send(text)).catch(() => {});
@@ -410,7 +414,7 @@ function pick(list, n) {
 function giveawayEmbed(g) {
   return new EmbedBuilder()
     .setColor(g.ended ? GREY : 0xf0b232)
-    .setTitle(`🎁 ${g.prize}`)
+    .setTitle(`ðŸŽ ${g.prize}`)
     .setDescription(
       g.ended
         ? `Ended ${stamp(g.ends)}\nWinner${g.winners > 1 ? 's' : ''}: ${g.picked.length ? g.picked.map((id) => `<@${id}>`).join(', ') : 'nobody entered'}`
@@ -419,7 +423,7 @@ function giveawayEmbed(g) {
     .addFields({ name: 'Entries', value: String(g.entrants.length), inline: true }, { name: 'Hosted by', value: `<@${g.host}>`, inline: true });
 }
 const giveawayRow = (ended) =>
-  new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('gw:enter').setLabel(ended ? 'Ended' : 'Enter').setEmoji('🎉').setStyle(ButtonStyle.Success).setDisabled(ended));
+  new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('gw:enter').setLabel(ended ? 'Ended' : 'Enter').setEmoji('ðŸŽ‰').setStyle(ButtonStyle.Success).setDisabled(ended));
 
 async function endGiveaway(g, reroll = false) {
   g.ended = true;
@@ -430,7 +434,7 @@ async function endGiveaway(g, reroll = false) {
   const msg = await ch.messages.fetch(g.id).catch(() => null);
   if (msg) await msg.edit({ embeds: [giveawayEmbed(g)], components: [giveawayRow(true)] }).catch(() => {});
   await ch.send({
-    content: g.picked.length ? `🎉 ${reroll ? 'New winner' : 'Congratulations'} ${g.picked.map((id) => `<@${id}>`).join(', ')}! You won **${g.prize}**.` : `Nobody entered the **${g.prize}** giveaway.`,
+    content: g.picked.length ? `ðŸŽ‰ ${reroll ? 'New winner' : 'Congratulations'} ${g.picked.map((id) => `<@${id}>`).join(', ')}! You won **${g.prize}**.` : `Nobody entered the **${g.prize}** giveaway.`,
     allowedMentions: { users: g.picked },
   }).catch(() => {});
 }
@@ -480,12 +484,12 @@ async function handleButton(i) {
     await thread.send({
       content: `<@${i.user.id}>${staff ? ` <@&${staff.id}>` : ''}`,
       embeds: [new EmbedBuilder().setColor(RED).setTitle('Ticket').setDescription('Tell us what you need and someone will be with you soon. Press **Close** when you\'re done.')],
-      components: [new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('ticket:close').setLabel('Close').setEmoji('🔒').setStyle(ButtonStyle.Danger))],
+      components: [new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('ticket:close').setLabel('Close').setEmoji('ðŸ”’').setStyle(ButtonStyle.Danger))],
       allowedMentions: { users: [i.user.id], roles: staff ? [staff.id] : [] },
     });
     open[i.user.id] = thread.id;
     store.save();
-    log(i.guild, new EmbedBuilder().setColor(0x5865f2).setTitle('Ticket opened').setDescription(`<@${i.user.id}> · <#${thread.id}>`).setTimestamp());
+    log(i.guild, new EmbedBuilder().setColor(0x5865f2).setTitle('Ticket opened').setDescription(`<@${i.user.id}> Â· <#${thread.id}>`).setTimestamp());
     return i.editReply(`Your ticket is open: <#${thread.id}>`);
   }
 
@@ -495,7 +499,7 @@ async function handleButton(i) {
     const staff = staffRole(i.guild);
     const isStaff = i.member.permissions.has(P.ManageThreads) || (staff && i.member.roles.cache.has(staff.id));
     if (i.user.id !== owner && !isStaff) return i.reply({ content: 'Only the person who opened this or staff can close it.', ...EPHEMERAL });
-    await i.reply({ content: `🔒 Closed by <@${i.user.id}>.`, allowedMentions: { parse: [] } });
+    await i.reply({ content: `ðŸ”’ Closed by <@${i.user.id}>.`, allowedMentions: { parse: [] } });
     if (owner) delete open[owner];
     store.save();
     log(i.guild, new EmbedBuilder().setColor(GREY).setTitle('Ticket closed').setDescription(`<#${i.channelId}> closed by <@${i.user.id}>`).setTimestamp());
@@ -511,6 +515,36 @@ function staffRole(guild) {
   return (s && (guild.roles.cache.get(s) ?? guild.roles.cache.find((r) => r.name === s))) || guild.roles.cache.find((r) => r.name === config.recruiting.roles.recruiter) || null;
 }
 
+// ---------- embeds from JSON ----------
+
+// Accepts the usual formats: a Discohook / BotGhost message ({ content, embeds: [...] }), a Discohook
+// backup ({ messages: [{ data: {...} }] }), a list of embeds, or one embed on its own.
+function buildMessage(json) {
+  let data = json;
+  if (data && Array.isArray(data.messages)) data = data.messages[0]?.data ?? data.messages[0];
+  if (Array.isArray(data)) data = { embeds: data };
+  else if (data && !('embeds' in data) && !('content' in data) && ['title', 'description', 'fields', 'image', 'author', 'footer'].some((k) => k in data)) data = { embeds: [data] };
+  if (!data || typeof data !== 'object') return { error: 'I couldn\'t find a message or embed in that file.' };
+  const content = typeof data.content === 'string' && data.content.trim() ? data.content.slice(0, 2000) : undefined;
+  const raw = Array.isArray(data.embeds) ? data.embeds : [];
+  if (raw.length > 10) return { error: 'A message can have up to 10 embeds.' };
+  let embeds;
+  try {
+    embeds = raw.map((e) => {
+      const x = { ...e };
+      if (typeof x.color === 'string') x.color = parseInt(x.color.replace('#', ''), 16) || undefined;
+      if (x.timestamp === true) x.timestamp = new Date().toISOString();
+      return new EmbedBuilder(x).toJSON();
+    });
+  } catch (e) {
+    return { error: `Something in the embed isn't right: ${e.message}` };
+  }
+  const total = embeds.reduce((n, e) => n + JSON.stringify([e.title, e.description, e.fields, e.footer?.text, e.author?.name]).length, 0);
+  if (total > 6500) return { error: 'That\'s too much text; Discord allows about 6000 characters per message.' };
+  if (!content && !embeds.length) return { error: 'The file has no text and no embeds.' };
+  return { message: { content, embeds } };
+}
+
 // ---------- slash commands ----------
 
 async function handleCommand(i) {
@@ -524,11 +558,11 @@ async function handleCommand(i) {
   // ----- info and fun -----
   if (name === 'help') {
     return i.reply({ ...EPHEMERAL, embeds: [new EmbedBuilder().setColor(RED).setTitle('RS32 Bot').setDescription('Commands marked with a level need that level on the Aegis Portal. Use `/portal` to see yours.').addFields(
-      { name: 'RS32', value: '`/about` `/units` `/ranks` `/command` `/template` `/portal` · `/roster` Member · `/calendar` `/op` COCOM · `/promote` STRATCOM · `/loa` Member' },
+      { name: 'RS32', value: '`/about` `/units` `/ranks` `/command` `/template` `/portal` Â· `/roster` Member Â· `/calendar` `/op` COCOM Â· `/promote` STRATCOM Â· `/loa` Member' },
       { name: 'Recruiting', value: '`/interview` `/accept` `/decline` (Recruiters)' },
-      { name: 'Moderation', value: '`/warn` `/warnings` `/timeout` `/untimeout` `/purge` `/slowmode` `/lock` `/unlock` `/nick` COCOM · `/kick` `/ban` `/unban` `/clearwarnings` FORSCOM' },
-      { name: 'Community', value: '`/poll` `/remind` Member · `/suggest` `/tag show` everyone · `/announce` `/giveaway` `/rolemenu` `/ticketpanel` `/tag add` COCOM' },
-      { name: 'Levels', value: '`/rank` `/leaderboard` everyone · `/xp` STRATCOM' },
+      { name: 'Moderation', value: '`/warn` `/warnings` `/timeout` `/untimeout` `/purge` `/slowmode` `/lock` `/unlock` `/nick` COCOM Â· `/kick` `/ban` `/unban` `/clearwarnings` FORSCOM' },
+      { name: 'Community', value: '`/poll` `/remind` Member Â· `/suggest` `/tag show` everyone Â· `/announce` `/giveaway` `/rolemenu` `/ticketpanel` `/tag add` COCOM' },
+      { name: 'Levels', value: '`/rank` `/leaderboard` everyone Â· `/xp` STRATCOM' },
       { name: 'Info and fun', value: '`/serverinfo` `/userinfo` `/avatar` `/ping` `/roll` `/coinflip`' },
       { name: 'Settings', value: '`/setup` STRATCOM: logs, mod log, welcome, leave, auto-role, levels, level roles, automod, tickets, suggestions' },
     )] });
@@ -564,9 +598,9 @@ async function handleCommand(i) {
     const n = Math.min(Number(m[1] ?? 1), 20);
     const sides = Math.max(Number(m[2]), 2);
     const rolls = Array.from({ length: n }, () => 1 + Math.floor(Math.random() * sides));
-    return i.reply(`🎲 ${n}d${sides}: ${rolls.join(' + ')}${n > 1 ? ` = **${rolls.reduce((a, b) => a + b, 0)}**` : ''}`);
+    return i.reply(`ðŸŽ² ${n}d${sides}: ${rolls.join(' + ')}${n > 1 ? ` = **${rolls.reduce((a, b) => a + b, 0)}**` : ''}`);
   }
-  if (name === 'coinflip') return i.reply(`🪙 **${Math.random() < 0.5 ? 'Heads' : 'Tails'}**`);
+  if (name === 'coinflip') return i.reply(`ðŸª™ **${Math.random() < 0.5 ? 'Heads' : 'Tails'}**`);
 
   // ----- levels -----
   if (name === 'rank') {
@@ -576,13 +610,13 @@ async function handleCommand(i) {
     const l = levelOf(xp);
     const position = Object.values(levels).filter((x) => x.xp > xp).length + 1;
     return i.reply({ embeds: [new EmbedBuilder().setColor(RED).setAuthor({ name: u.username, iconURL: u.displayAvatarURL() }).setDescription(
-      `**Level ${l.level}** · Rank #${position}\n${bar(l.into, l.next)} ${l.into} / ${l.next} XP\nTotal: ${xp} XP`,
+      `**Level ${l.level}** Â· Rank #${position}\n${bar(l.into, l.next)} ${l.into} / ${l.next} XP\nTotal: ${xp} XP`,
     )] });
   }
   if (name === 'leaderboard') {
     const top = Object.entries(store.section('levels', guild.id)).sort((a, b) => b[1].xp - a[1].xp).slice(0, 10);
     return i.reply({ embeds: [new EmbedBuilder().setColor(RED).setTitle(`${guild.name} leaderboard`).setDescription(
-      top.length ? top.map(([id, x], n) => `**${n + 1}.** <@${id}> · level ${levelOf(x.xp).level} · ${x.xp} XP`).join('\n') : 'Nobody has XP yet.',
+      top.length ? top.map(([id, x], n) => `**${n + 1}.** <@${id}> Â· level ${levelOf(x.xp).level} Â· ${x.xp} XP`).join('\n') : 'Nobody has XP yet.',
     )], allowedMentions: { parse: [] } });
   }
   if (name === 'xp') {
@@ -705,13 +739,13 @@ async function handleCommand(i) {
     const ms = text.toLowerCase() === 'off' ? 0 : duration(text);
     if (ms === null || ms > 6 * 36e5) return i.reply({ content: 'Give a length like 5s, 1m or 1h (up to 6h), or off.', ...EPHEMERAL });
     await i.channel.setRateLimitPerUser(Math.round(ms / 1000), `By ${i.user.tag}`);
-    return i.reply(ms ? `🐢 Slowmode is now ${text}.` : 'Slowmode is off.');
+    return i.reply(ms ? `ðŸ¢ Slowmode is now ${text}.` : 'Slowmode is off.');
   }
   if (name === 'lock' || name === 'unlock') {
     if (!i.channel.permissionOverwrites) return i.reply({ content: 'This channel can\'t be locked.', ...EPHEMERAL });
     await i.channel.permissionOverwrites.edit(guild.roles.everyone, { SendMessages: name === 'lock' ? false : null }, { reason: `${name} by ${i.user.tag}` });
     modLog(guild, new EmbedBuilder().setColor(name === 'lock' ? RED : 0x3ba55d).setTitle(name === 'lock' ? 'Channel locked' : 'Channel unlocked').setDescription(`<#${i.channelId}> by <@${i.user.id}>${name === 'lock' ? `\n${reason}` : ''}`).setTimestamp());
-    return i.reply(name === 'lock' ? `🔒 Channel locked. ${reason === 'No reason given' ? '' : reason}` : '🔓 Channel unlocked.');
+    return i.reply(name === 'lock' ? `ðŸ”’ Channel locked. ${reason === 'No reason given' ? '' : reason}` : 'ðŸ”“ Channel unlocked.');
   }
   if (name === 'nick') {
     const u = i.options.getUser('member', true);
@@ -739,6 +773,39 @@ async function handleCommand(i) {
     await ch.send({ content: pingText, embeds: [e], allowedMentions: ping ? (ping.id === guild.id ? { parse: ['everyone'] } : { roles: [ping.id] }) : { parse: [] } });
     return i.reply({ content: `Posted in <#${ch.id}>.`, ...EPHEMERAL });
   }
+  if (name === 'embed') {
+    const file = i.options.getAttachment('file', true);
+    const ch = i.options.getChannel('channel') ?? i.channel;
+    const editId = i.options.getString('edit')?.trim();
+    if (!ch.permissionsFor(i.member).has(P.SendMessages)) return i.reply({ content: 'You can\'t post in that channel yourself.', ...EPHEMERAL });
+    if (!/\.json$/i.test(file.name) || file.size > 100_000) return i.reply({ content: 'Upload a .json file under 100 KB.', ...EPHEMERAL });
+    await i.deferReply(EPHEMERAL);
+    let json;
+    try {
+      json = await (await fetch(file.url, { signal: AbortSignal.timeout(10000) })).json();
+    } catch {
+      return i.editReply('That file isn\'t valid JSON. Check it at a JSON checker, or export it again from Discohook.');
+    }
+    const built = buildMessage(json);
+    if (built.error) return i.editReply(built.error);
+    // Pings only work if you're allowed to ping: @everyone and roles need Mention Everyone.
+    const canPingAll = ch.permissionsFor(i.member).has(P.MentionEveryone);
+    const payload = { ...built.message, allowedMentions: { parse: canPingAll ? ['users', 'roles', 'everyone'] : ['users'] } };
+    try {
+      if (editId) {
+        const old = await ch.messages.fetch(editId).catch(() => null);
+        if (!old || old.author.id !== me.id) return i.editReply('No bot message with that ID in that channel.');
+        await old.edit({ content: payload.content ?? null, embeds: payload.embeds });
+        modLog(guild, new EmbedBuilder().setColor(GREY).setTitle('Embed edited').setDescription(`[Message](${old.url}) in <#${ch.id}> by <@${i.user.id}>`).setTimestamp());
+        return i.editReply(`Updated [the message](${old.url}).`);
+      }
+      const msg = await ch.send(payload);
+      modLog(guild, new EmbedBuilder().setColor(GREY).setTitle('Embed posted').setDescription(`[Message](${msg.url}) in <#${ch.id}> by <@${i.user.id}>`).setTimestamp());
+      return i.editReply(`Posted in <#${ch.id}>. Message ID ${msg.id} (use it with \`edit\` to change it later).`);
+    } catch (e) {
+      return i.editReply(`Discord didn't accept it: ${e.message}`);
+    }
+  }
   if (name === 'poll') {
     const answers = i.options.getString('options', true).split(';').map((x) => x.trim()).filter(Boolean).slice(0, 10);
     if (answers.length < 2) return i.reply({ content: 'Give at least two answers split by ;', ...EPHEMERAL });
@@ -754,8 +821,8 @@ async function handleCommand(i) {
     const ch = channel(guild, settings(guild.id).suggestionsChannel) ?? i.channel;
     const msg = await ch.send({ embeds: [new EmbedBuilder().setColor(0x5865f2).setAuthor({ name: i.member.displayName, iconURL: i.user.displayAvatarURL() })
       .setTitle('Suggestion').setDescription(i.options.getString('idea', true)).setTimestamp()], allowedMentions: { parse: [] } });
-    await msg.react('👍').catch(() => {});
-    await msg.react('👎').catch(() => {});
+    await msg.react('ðŸ‘').catch(() => {});
+    await msg.react('ðŸ‘Ž').catch(() => {});
     if (msg.startThread) await msg.startThread({ name: 'Discussion', autoArchiveDuration: 10080 }).catch(() => {});
     return i.reply({ content: `Thanks! Your suggestion is in <#${ch.id}>.`, ...EPHEMERAL });
   }
@@ -766,7 +833,7 @@ async function handleCommand(i) {
     if (reminders.filter((r) => r.user === i.user.id).length >= 25) return i.reply({ content: 'You have 25 reminders already.', ...EPHEMERAL });
     reminders.push({ user: i.user.id, channel: i.channelId, at: Date.now() + ms, text: i.options.getString('about', true) });
     store.save();
-    return i.reply({ content: `⏰ I'll remind you ${stamp(Date.now() + ms)}.`, ...EPHEMERAL });
+    return i.reply({ content: `â° I'll remind you ${stamp(Date.now() + ms)}.`, ...EPHEMERAL });
   }
   if (name === 'giveaway') {
     const all = store.list('giveaways');
@@ -816,7 +883,7 @@ async function handleCommand(i) {
     const roles = ['role1', 'role2', 'role3', 'role4', 'role5'].map((k) => i.options.getRole(k)).filter(Boolean);
     const unique = [...new Map(roles.map((r) => [r.id, guild.roles.cache.get(r.id)])).values()].filter(Boolean);
     const problems = unique.map((r) => menuRoleProblem(r, me, i.member)).filter(Boolean);
-    if (problems.length) return i.reply({ content: `Can't make that menu:\n• ${problems.join('\n• ')}`, ...EPHEMERAL });
+    if (problems.length) return i.reply({ content: `Can't make that menu:\nâ€¢ ${problems.join('\nâ€¢ ')}`, ...EPHEMERAL });
     await i.channel.send({
       embeds: [new EmbedBuilder().setColor(RED).setTitle(i.options.getString('title', true)).setDescription(i.options.getString('description') ?? 'Click a button to get or remove a role.')],
       components: [new ActionRowBuilder().addComponents(unique.map((r) => new ButtonBuilder().setCustomId(`role:${r.id}`).setLabel(r.name.slice(0, 80)).setStyle(ButtonStyle.Secondary)))],
@@ -827,7 +894,7 @@ async function handleCommand(i) {
     if (![ChannelType.GuildText].includes(i.channel.type)) return i.reply({ content: 'Use this in a normal text channel.', ...EPHEMERAL });
     await i.channel.send({
       embeds: [new EmbedBuilder().setColor(RED).setTitle(i.options.getString('title') ?? 'Need help?').setDescription(i.options.getString('description') ?? 'Press the button to open a private ticket with staff.')],
-      components: [new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('ticket:open').setLabel('Open a ticket').setEmoji('🎫').setStyle(ButtonStyle.Primary))],
+      components: [new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('ticket:open').setLabel('Open a ticket').setEmoji('ðŸŽ«').setStyle(ButtonStyle.Primary))],
     });
     return i.reply({ content: `Ticket panel posted. Tickets open as private threads here; staff are ${staffRole(guild) ? `<@&${staffRole(guild).id}>` : 'anyone with Manage Threads'} (change with /setup tickets).`, ...EPHEMERAL, allowedMentions: { parse: [] } });
   }
@@ -853,7 +920,7 @@ async function handleCommand(i) {
         { name: 'Ticket staff', value: staffRole(guild) ? `<@&${staffRole(guild).id}>` : 'Manage Threads', inline: true },
         { name: 'Levels', value: s.levels.enabled ? `on, ${s.levels.channel ? c(s.levels.channel) : 'announced where they happen'}` : 'off', inline: true },
         { name: 'Level roles', value: Object.entries(s.levelRoles).map(([l, id]) => `${l}: ${r(id)}`).join('\n') || 'none' },
-        { name: 'AutoMod', value: `Invites: ${s.automod.invites ? 'blocked' : 'allowed'} · Flood: ${s.automod.spam ? 'on' : 'off'} · Max mentions: ${s.automod.maxMentions || 'no limit'} · Blocked words: ${s.automod.words.length}` },
+        { name: 'AutoMod', value: `Invites: ${s.automod.invites ? 'blocked' : 'allowed'} Â· Flood: ${s.automod.spam ? 'on' : 'off'} Â· Max mentions: ${s.automod.maxMentions || 'no limit'} Â· Blocked words: ${s.automod.words.length}` },
       )] });
     }
     if (sub === 'logs') { setSetting(guild.id, 'logChannel', ch?.id ?? ''); return say(ch ? `Server log goes to <#${ch.id}>.` : 'Server log is off.'); }
@@ -930,4 +997,4 @@ async function handle(interaction) {
   return false;
 }
 
-module.exports = { commands, setup, handle, duration, levelOf, menuRoleProblem, outranks, settings };
+module.exports = { commands, setup, handle, buildMessage, duration, levelOf, menuRoleProblem, outranks, settings };

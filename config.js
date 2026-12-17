@@ -29,7 +29,7 @@ module.exports = {
     warn: 'cocom', warnings: 'cocom', timeout: 'cocom', untimeout: 'cocom', purge: 'cocom',
     slowmode: 'cocom', lock: 'cocom', unlock: 'cocom', nick: 'cocom',
     clearwarnings: 'forscom', kick: 'forscom', ban: 'forscom', unban: 'forscom',
-    announce: 'cocom', giveaway: 'cocom', rolemenu: 'cocom', ticketpanel: 'cocom', tagedit: 'cocom',
+    announce: 'cocom', embed: 'cocom', giveaway: 'cocom', rolemenu: 'cocom', ticketpanel: 'cocom', tagedit: 'cocom',
     setup: 'stratcom', xp: 'stratcom',
   },
 

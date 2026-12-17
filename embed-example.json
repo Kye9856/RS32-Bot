@@ -1,0 +1,16 @@
+{
+  "content": "",
+  "embeds": [
+    {
+      "title": "RS32 Red Sabers",
+      "description": "Welcome to RS32. Read the rules, then check #operations for the next op.",
+      "color": "#e5383b",
+      "fields": [
+        { "name": "Ops night", "value": "Saturday 8 PM EST", "inline": true },
+        { "name": "Questions", "value": "Ask in #ask-a-recruiter", "inline": true }
+      ],
+      "footer": { "text": "RS32 Command" },
+      "timestamp": true
+    }
+  ]
+}
